@@ -13,6 +13,7 @@
 /** One preset's row label, both locales. */
 const PRESET_TEXT = {
   standard: { zh: '标准模式', en: 'Standard' },
+  chat: { zh: 'Chat 模式', en: 'Chat' },
   ptc: { zh: 'PTC 模式', en: 'PTC' },
   cordis: { zh: 'Cordis 模式', en: 'Cordis' },
   minimal: { zh: '最小模式', en: 'Minimal' },

@@ -1,5 +1,29 @@
 # 更新记录
 
+## 0.2.19-mobile.1
+
+跟随上游 `0.2.19` 与 DSH Go `2.0.0`（运行时 r17，引擎升到 **dsh `0.3.0-rc.2`**、Node 24.22.3，桥接 `0.4.0`）。
+
+上游 `0.2.18/0.2.19` 的改动：
+
+- **适配 DSH 0.3.0**：新增内置 `chat` 预设融合（完整人设 `complete: true` 走作用域 shadow，
+  按宿主实际注册的预设动态裁剪）；读取 `Volatile` 配置（`readVolatileValue`）；段序 `order` 与
+  `interpolate: false` 延续。
+- **中文品牌去指纹**：`sanitizeSectionBrandText` 额外把 `该助手为 DeepSeek，由深度求索公司创造`
+  换成中性助手人设，保留 `{{model}}` 等模板槽。
+- 完整人设逻辑从「只处理 minimal」泛化为 `minimal` + `chat`（`isCompletePreset` /
+  `fusedCompletePrompt` / 探测缓存），新增 `tests/node.spec.mjs`；引擎区间放宽到 `<0.4.0-0`。
+- 网页卡片/控制器跟随（自定义提示词、预设列表动态化）；依赖升到 React 19。
+
+本分支处理：
+
+- 手机端适配照旧（`deps.js` 零硬依赖、`settings` 可选注入、0.2.1 线 `createScope` 兜底、
+  胶囊/状态条/面板/最近装配/脱敏宿主标识/提示词、容错融合）。
+- 原生状态改为同步快照（`statusSnapshot`，内置预设缓存），因为上游 `statusPayload` 0.3.0 起是异步的；
+  面板新增 `chat` 预设中文名。
+- 年龄规则继续用本地改动（按用户说明，不回落「一律 18+」）。
+- 测试 71 项（含上游新增 `node.spec`）、`plugin-kit check --load` 全绿。
+
 ## 0.2.17-mobile.1
 
 跟随上游 `0.2.17` 与 DSH Go `1.4.1`（运行时 r15-dsh0.2.2-rc.1 补丁集 `efefa74b`，引擎 `0.2.2-rc.1`，桥接 `0.4.0`）。

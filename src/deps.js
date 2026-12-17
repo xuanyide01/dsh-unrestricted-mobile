@@ -83,8 +83,17 @@ export function resolveEngineModule(name) {
   }
 }
 
-/** Import an engine package by file path; a broken install reads as absent. */
+/**
+ * Import an engine package. The normal specifier lookup runs first so a host
+ * (or a test harness with module hooks) can substitute its own copy; when it
+ * finds nothing, the installation anchors are tried by absolute file path.
+ */
 async function load(name) {
+  try {
+    return await import(name)
+  } catch {
+    // Not resolvable from the plugin's own location; try the engine anchors.
+  }
   const file = resolveEngineModule(name)
   if (file === undefined) return undefined
   try {

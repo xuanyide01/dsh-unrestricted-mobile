@@ -75,6 +75,9 @@ const overrides = [
   },
 ]
 
+const overridesPath = join(home, 'dump-overrides.yml')
+await writeFile(overridesPath, `${JSON.stringify(overrides, null, 2)}\n`)
+
 const profileDir = join(home, 'profiles', 'spec')
 await mkdir(profileDir, { recursive: true })
 appBoot.initProfile(profileDir, ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
@@ -99,7 +102,7 @@ const ctx = await appBoot.boot('dsh-test', rootConfig, [...bundlePatches, ...ove
     name: 'spec', dir: profileDir, patchPath: profile.patchPath,
     installAnchor: INSTALL_ANCHOR, home, cwd: home,
     startedBundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
-    overlays: overrides, telemetryDisabledEnv: '1',
+    overlayPaths: [overridesPath], telemetryDisabledEnv: '1',
   })
   await bootCtx.plugin(appBoot.PluginPackages, { resolution })
   cmdline.provideCmdline(bootCtx, { args: [], exit: () => {} })
@@ -119,8 +122,11 @@ const meta = {
   dumps: {},
 }
 
+const { ToolStep } = await import(pathToFileURL(join(repo, 'packages/core/tools/lib/pipeline.js')).href)
+
 async function dumpAgent(label, agent) {
-  const assembly = await ctx.systemPrompt.assemble({ agent, scope: agent })
+  const toolStep = typeof ToolStep?.capture === 'function' ? ToolStep.capture(ctx.tools, agent) : undefined
+  const assembly = await ctx.systemPrompt.assemble(toolStep === undefined ? { agent, scope: agent } : { agent, scope: agent, toolStep })
   // WorkingDirectory 验证实际目录；仅在落盘时将临时路径换为固定夹具路径。
   const rendered = renderPrompt(assembly).replaceAll(workspace, FIXTURE_CWD)
   await writeFile(join(out, `original-${label}.md`), rendered)
@@ -155,20 +161,30 @@ async function withPreset(id, fn) {
   }
 }
 
-for (const id of ['standard', 'ptc', 'cordis', 'minimal']) {
+/** 兼容 0.3.0-rc.1（移除 isSeeded 布尔参数）与旧版 childSessionMeta 签名。 */
+function buildChildSessionMeta(parent, childDepth) {
+  return /\bisSeeded\b/.test(String(childSessionMeta))
+    ? childSessionMeta(parent, childDepth, false)
+    : childSessionMeta(parent, childDepth)
+}
+
+const registeredPresetIds = new Set((await ctx.agentPresets.list()).map(item => item.id))
+const presetsToDump = ['standard', 'chat', 'ptc', 'cordis', 'minimal'].filter(id => registeredPresetIds.has(id))
+
+for (const id of presetsToDump) {
   await withPreset(id, async (agent) => {
     await dumpAgent(id, agent)
-    if (id === 'minimal') return
+    if (id === 'minimal' || id === 'chat') return
     agent.session.append('plan/mode', { active: true })
     await dumpAgent(`${id}-plan`, agent)
   })
 }
 
-// A delegated child joins its parent's composition; dump what it assembles.
+// 委派子代理继承父级预设组合，一并采集其组装结果。
 await withPreset('standard', async (parent) => {
   const child = await parent.ctx.agents.create({
     sessionId: SessionId('dump-subagent-standard'),
-    meta: childSessionMeta(parent, 1, false),
+    meta: buildChildSessionMeta(parent, 1),
     agentOptions: { provider: 'deepseek', model: 'deepseek-chat' },
     setup: (agentCtx) => { applyChildComposition(agentCtx, parent, {}) },
   })

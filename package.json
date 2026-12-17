@@ -1,11 +1,11 @@
 {
   "name": "dsh-unrestricted",
-  "version": "0.2.17-mobile.1",
+  "version": "0.2.19-mobile.1",
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.2.4-0"
+    "dsh": ">=0.2.1-rc.2 <0.4.0-0"
   },
   "private": true,
-  "description": "Toggleable unrestricted mode for DeepSeek Harness: fuses execution rules into the active standard, ptc, cordis, minimal, and subagent prompts; also ships a native status strip, panel and toggle for the DSH Go Android app",
+  "description": "Toggleable unrestricted mode for DeepSeek Harness: fuses execution rules into the active standard, chat, ptc, cordis, minimal, and subagent prompts; also ships a native status strip, panel and toggle for the DSH Go Android app",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -124,10 +124,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
-    "@types/react": "~18.3.1",
-    "@types/react-dom": "~18.3.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "@types/react": "~19.3.2",
+    "@types/react-dom": "~19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.22.2",
     "typescript": "^5.6.0"
   }
