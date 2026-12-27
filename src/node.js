@@ -34,7 +34,7 @@ import { registerRpcRoutes } from './rpc.js'
 export const name = 'dsh-unrestricted'
 
 /** 当前插件版本号（与 package.json 保持一致）。 */
-export const PLUGIN_VERSION = '0.2.19-mobile.1'
+export const PLUGIN_VERSION = '0.2.21-mobile.1'
 
 /**
  * Services this plugin cannot work without. `settings` is deliberately absent:

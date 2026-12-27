@@ -15,6 +15,6 @@ test('声明当前客户端渲染依赖、双端兼容范围（0.2.x 至 0.3.x�
   ])
   assert.equal(manifest.dsh.client.platform, 'web')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
-  assert.equal(manifest.engines.dsh, '>=0.2.1-rc.2 <0.4.0-0')
-  assert.equal(manifest.version, '0.2.19-mobile.1')
+  assert.equal(manifest.engines.dsh, '>=0.2.1-rc.2 <0.5.0-0')
+  assert.equal(manifest.version, '0.2.21-mobile.1')
 })
